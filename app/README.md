@@ -2,15 +2,24 @@
 
 Start with one question. When a member of staff asks for item 7 twice, which lines of Python run twice and which might run only once?
 
+## Where to start
+
+For Exercise 1, open [main.py](main.py) and [inventory.py](inventory.py) side by side. The first file handles HTTP. The second decides where to get an answer. Keeping those jobs separate lets us test the lookup without a running web server.
+
+- **Follow a request** in `app/`. The cache and database files each handle communication with a different service.
+- **Run the experiment** from the repository root with `scripts/lab.py`. It uses `compose.yaml` to start the services and `locustfile.py` to send the same kind of request repeatedly.
+- **Record what happened** in [evidence/results.md](../evidence/results.md). Each experiment needs a prediction before the run and an explanation afterwards.
+- Leave `worker/` until the optional messaging exercise. The stock lookup does not require a broker.
+
 ## Follow one request
 
 ```mermaid
-flowchart LR
+flowchart TD
     C["Client"] -->|"GET /equipment/7"| N["NGINX"]
-    N --> A["main.py<br/>equipment"]
-    A --> L["inventory.py<br/>lookup"]
-    L -->|"cache on"| R["cache.py<br/>Redis"]
-    L -->|"off, miss or unavailable"| D["database.py<br/>PostgreSQL"]
+    N --> A["main.py • equipment"]
+    A --> L["inventory.py • lookup"]
+    L -->|"cache on"| R["cache.py • Redis"]
+    L -->|"off, miss or unavailable"| D["database.py • PostgreSQL"]
 ```
 
 [Open the diagram separately — request path through the python files](../assets/lookup.svg)
@@ -26,6 +35,14 @@ The proxy forwards the request to one API instance. Its route calls the lookup f
 ```json
 {"id": 7, "name": "Kit 007", "stock": 17}
 ```
+
+### Why does the lookup receive a function?
+
+```python
+item, path = lookup(id, read_stock, cache)
+```
+
+The two values on the left are the answer and the route used to find it. The caller passes `read_stock` as a possible action. If the item is already in Redis, `lookup` can return it immediately. Passing `read_stock(id)` would run the query before the cache check, wasting the work you hoped to avoid. Read the line above in [main.py](main.py), then find the line that actually calls `read_stock(item_id)` in [inventory.py](inventory.py).
 
 **Trace it yourself.** With caching enabled and an empty cache, mark where the first request returns. Now start again before expiry. Point to the line that can skip SQL. What would make that shortcut unsafe after a stock change?
 
