@@ -1,0 +1,80 @@
+name: kitroom13
+x-broker-env: &broker-env
+  LAB_KEY: ${KITROOM_KEY:-}
+x-consumer: &consumer
+  profiles: [messaging]
+  build: .
+  environment: *broker-env
+  depends_on:
+    broker: {condition: service_healthy}
+services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: kit
+      POSTGRES_PASSWORD: ${KITROOM_KEY:-}
+    tmpfs: [/var/lib/postgresql/data]
+    volumes: ["./data/seed.sql:/docker-entrypoint-initdb.d/01-seed.sql:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lab -d kit"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  cache:
+    image: redis:7.4.12-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs: [/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment:
+      <<: *broker-env
+      CACHE_MODE: ${CACHE_MODE:-off}
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+  proxy:
+    image: nginx:1.30.9-alpine
+    volumes: ["./nginx/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      api: {condition: service_healthy}
+  load:
+    profiles: [load]
+    image: locustio/locust:2.42.5
+    ports: ["127.0.0.1:8089:8089"]
+    volumes: ["./locustfile.py:/mnt/locust/locustfile.py:ro"]
+    command: ["--version"]
+  broker:
+    profiles: [messaging]
+    image: rabbitmq:4.4.2-management-alpine
+    hostname: kitbroker
+    environment:
+      RABBITMQ_DEFAULT_USER: lab
+      RABBITMQ_DEFAULT_PASS: ${KITROOM_KEY:-}
+    ports: ["127.0.0.1:15672:15672"]
+    tmpfs: [/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+  worker:
+    <<: *consumer
+    command: ["python", "-m", "worker.consume", "reports"]
+  audit:
+    <<: *consumer
+    command: ["python", "-m", "worker.consume", "audit"]
+  notify:
+    <<: *consumer
+    command: ["python", "-m", "worker.consume", "notify"]

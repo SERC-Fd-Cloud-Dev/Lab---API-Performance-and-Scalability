@@ -1,0 +1,64 @@
+<svg width="679pt" height="107pt"
+ viewBox="4.32 4.32 674.52 102.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<style>text{font-family:Arial,sans-serif}</style>
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.92 98.92)">
+<polygon fill="white" stroke="transparent" points="-3.6,3.6 -3.6,-94.6 666.6,-94.6 666.6,3.6 -3.6,3.6"/>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="82,-63 0,-63 0,-27 82,-27 82,-63"/>
+<text text-anchor="middle" x="41" y="-41.2" font-family="Arial" font-size="16.00" fill="#141414">FastAPI</text>
+</g>
+<!-- X -->
+<g id="node2" class="node">
+<title>X</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="282,-63 152,-63 152,-27 282,-27 282,-63"/>
+<text text-anchor="middle" x="217" y="-41.2" font-family="Arial" font-size="16.00" fill="#141414">jobs exchange</text>
+</g>
+<!-- A&#45;&gt;X -->
+<g id="edge1" class="edge">
+<title>A&#45;&gt;X</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M82.36,-45C100.53,-45 122.55,-45 143.43,-45"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="143.67,-47.8 151.67,-45 143.67,-42.2 143.67,-47.8"/>
+<text text-anchor="middle" x="117" y="-48.6" font-family="Arial" font-size="13.00">report</text>
+</g>
+<!-- Q -->
+<g id="node3" class="node">
+<title>Q</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="441,-63 317,-63 317,-27 441,-27 441,-63"/>
+<text text-anchor="middle" x="379" y="-41.2" font-family="Arial" font-size="16.00" fill="#141414">reports queue</text>
+</g>
+<!-- X&#45;&gt;Q -->
+<g id="edge2" class="edge">
+<title>X&#45;&gt;Q</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M282.16,-45C290.94,-45 299.99,-45 308.86,-45"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="308.95,-47.8 316.95,-45 308.95,-42.2 308.95,-47.8"/>
+</g>
+<!-- W -->
+<g id="node4" class="node">
+<title>W</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="663,-91 573,-91 573,-55 663,-55 663,-91"/>
+<text text-anchor="middle" x="618" y="-69.2" font-family="Arial" font-size="16.00" fill="#141414">Worker 1</text>
+</g>
+<!-- Q&#45;&gt;W -->
+<g id="edge3" class="edge">
+<title>Q&#45;&gt;W</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M441.03,-52.21C479.29,-56.73 528.08,-62.49 564.58,-66.81"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="564.37,-69.6 572.64,-67.76 565.02,-64.04 564.37,-69.6"/>
+<text text-anchor="middle" x="507" y="-68.6" font-family="Arial" font-size="13.00">One delivery</text>
+</g>
+<!-- V -->
+<g id="node5" class="node">
+<title>V</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="663,-36 573,-36 573,0 663,0 663,-36"/>
+<text text-anchor="middle" x="618" y="-14.2" font-family="Arial" font-size="16.00" fill="#141414">Worker 2</text>
+</g>
+<!-- Q&#45;&gt;V -->
+<g id="edge4" class="edge">
+<title>Q&#45;&gt;V</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M441.31,-37.91C446.95,-37.26 452.58,-36.62 458,-36 493.6,-31.93 533.68,-27.39 564.7,-23.89"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="565.15,-26.66 572.79,-22.98 564.53,-21.09 565.15,-26.66"/>
+<text text-anchor="middle" x="507" y="-39.6" font-family="Arial" font-size="13.00">Another delivery</text>
+</g>
+</g>
+</svg>

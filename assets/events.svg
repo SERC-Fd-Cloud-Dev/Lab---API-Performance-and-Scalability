@@ -1,0 +1,73 @@
+<svg width="654pt" height="107pt"
+ viewBox="4.32 4.32 649.52 102.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<style>text{font-family:Arial,sans-serif}</style>
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.92 98.92)">
+<polygon fill="white" stroke="transparent" points="-3.6,3.6 -3.6,-94.6 641.6,-94.6 641.6,3.6 -3.6,3.6"/>
+<!-- P -->
+<g id="node1" class="node">
+<title>P</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="133,-63 0,-63 0,-27 133,-27 133,-63"/>
+<text text-anchor="middle" x="66.5" y="-41.2" font-family="Arial" font-size="16.00" fill="#141414">Stock producer</text>
+</g>
+<!-- F -->
+<g id="node2" class="node">
+<title>F</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="278,-63 166,-63 166,-27 278,-27 278,-63"/>
+<text text-anchor="middle" x="222" y="-41.2" font-family="Arial" font-size="16.00" fill="#141414">stock fanout</text>
+</g>
+<!-- P&#45;&gt;F -->
+<g id="edge1" class="edge">
+<title>P&#45;&gt;F</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M133.04,-45C141.23,-45 149.6,-45 157.75,-45"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="157.82,-47.8 165.82,-45 157.82,-42.2 157.82,-47.8"/>
+</g>
+<!-- A -->
+<g id="node3" class="node">
+<title>A</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="422,-91 313,-91 313,-55 422,-55 422,-91"/>
+<text text-anchor="middle" x="367.5" y="-69.2" font-family="Arial" font-size="16.00" fill="#141414">audit queue</text>
+</g>
+<!-- F&#45;&gt;A -->
+<g id="edge2" class="edge">
+<title>F&#45;&gt;A</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M278.07,-55.75C286.78,-57.45 295.85,-59.21 304.7,-60.94"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="304.37,-63.73 312.76,-62.51 305.44,-58.23 304.37,-63.73"/>
+</g>
+<!-- N -->
+<g id="node4" class="node">
+<title>N</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="424,-36 311,-36 311,0 424,0 424,-36"/>
+<text text-anchor="middle" x="367.5" y="-14.2" font-family="Arial" font-size="16.00" fill="#141414">notify queue</text>
+</g>
+<!-- F&#45;&gt;N -->
+<g id="edge4" class="edge">
+<title>F&#45;&gt;N</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M278.07,-34.64C286.22,-33.11 294.67,-31.52 302.97,-29.95"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="303.52,-32.7 310.87,-28.47 302.49,-27.2 303.52,-32.7"/>
+</g>
+<!-- X -->
+<g id="node5" class="node">
+<title>X</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="616,-91 479,-91 479,-55 616,-55 616,-91"/>
+<text text-anchor="middle" x="547.5" y="-69.2" font-family="Arial" font-size="16.00" fill="#141414">Audit consumer</text>
+</g>
+<!-- A&#45;&gt;X -->
+<g id="edge3" class="edge">
+<title>A&#45;&gt;X</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M422.39,-73C437.55,-73 454.33,-73 470.52,-73"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="470.93,-75.8 478.93,-73 470.93,-70.2 470.93,-75.8"/>
+</g>
+<!-- Y -->
+<g id="node6" class="node">
+<title>Y</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="638,-36 457,-36 457,0 638,0 638,-36"/>
+<text text-anchor="middle" x="547.5" y="-14.2" font-family="Arial" font-size="16.00" fill="#141414">Notification consumer</text>
+</g>
+<!-- N&#45;&gt;Y -->
+<g id="edge5" class="edge">
+<title>N&#45;&gt;Y</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M424.33,-18C432.21,-18 440.5,-18 448.89,-18"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="448.95,-20.8 456.95,-18 448.95,-15.2 448.95,-20.8"/>
+</g>
+</g>
+</svg>
