@@ -1,0 +1,79 @@
+<svg width="726pt" height="143pt"
+ viewBox="4.32 4.32 721.52 138.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<style>text{font-family:Arial,sans-serif}</style>
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(7.92 134.92)">
+<polygon fill="white" stroke="transparent" points="-3.6,3.6 -3.6,-130.6 713.6,-130.6 713.6,3.6 -3.6,3.6"/>
+<!-- C -->
+<g id="node1" class="node">
+<title>C</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="66,-81 0,-81 0,-45 66,-45 66,-81"/>
+<text text-anchor="middle" x="33" y="-59.2" font-family="Arial" font-size="16.00" fill="#141414">Client</text>
+</g>
+<!-- N -->
+<g id="node2" class="node">
+<title>N</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="176,-81 101,-81 101,-45 176,-45 176,-81"/>
+<text text-anchor="middle" x="138.5" y="-59.2" font-family="Arial" font-size="16.00" fill="#141414">NGINX</text>
+</g>
+<!-- C&#45;&gt;N -->
+<g id="edge1" class="edge">
+<title>C&#45;&gt;N</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M66.18,-63C74.54,-63 83.7,-63 92.58,-63"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="92.64,-65.8 100.64,-63 92.64,-60.2 92.64,-65.8"/>
+</g>
+<!-- A -->
+<g id="node3" class="node">
+<title>A</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="311,-90 211,-90 211,-36 311,-36 311,-90"/>
+<text text-anchor="middle" x="261" y="-68.2" font-family="Arial" font-size="16.00" fill="#141414">main.py</text>
+<text text-anchor="middle" x="261" y="-50.2" font-family="Arial" font-size="16.00" fill="#141414">equipment</text>
+</g>
+<!-- N&#45;&gt;A -->
+<g id="edge2" class="edge">
+<title>N&#45;&gt;A</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M176.31,-63C184.68,-63 193.77,-63 202.77,-63"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="202.98,-65.8 210.98,-63 202.98,-60.2 202.98,-65.8"/>
+</g>
+<!-- L -->
+<g id="node4" class="node">
+<title>L</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="457,-90 346,-90 346,-36 457,-36 457,-90"/>
+<text text-anchor="middle" x="401.5" y="-68.2" font-family="Arial" font-size="16.00" fill="#141414">inventory.py</text>
+<text text-anchor="middle" x="401.5" y="-50.2" font-family="Arial" font-size="16.00" fill="#141414">lookup</text>
+</g>
+<!-- A&#45;&gt;L -->
+<g id="edge3" class="edge">
+<title>A&#45;&gt;L</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M311.22,-63C319.79,-63 328.81,-63 337.69,-63"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="337.79,-65.8 345.79,-63 337.79,-60.2 337.79,-65.8"/>
+</g>
+<!-- R -->
+<g id="node5" class="node">
+<title>R</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="698.5,-127 608.5,-127 608.5,-73 698.5,-73 698.5,-127"/>
+<text text-anchor="middle" x="653.5" y="-105.2" font-family="Arial" font-size="16.00" fill="#141414">cache.py</text>
+<text text-anchor="middle" x="653.5" y="-87.2" font-family="Arial" font-size="16.00" fill="#141414">Redis</text>
+</g>
+<!-- L&#45;&gt;R -->
+<g id="edge4" class="edge">
+<title>L&#45;&gt;R</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M457.05,-71.07C499.62,-77.37 558.36,-86.07 600.31,-92.28"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="600.14,-95.08 608.46,-93.48 600.96,-89.54 600.14,-95.08"/>
+<text text-anchor="middle" x="527" y="-92.6" font-family="Arial" font-size="13.00">Cache on</text>
+</g>
+<!-- D -->
+<g id="node6" class="node">
+<title>D</title>
+<polygon fill="#d4dfda" stroke="#173d30" stroke-width="1.6" points="710,-54 597,-54 597,0 710,0 710,-54"/>
+<text text-anchor="middle" x="653.5" y="-32.2" font-family="Arial" font-size="16.00" fill="#141414">database.py</text>
+<text text-anchor="middle" x="653.5" y="-14.2" font-family="Arial" font-size="16.00" fill="#141414">PostgreSQL</text>
+</g>
+<!-- L&#45;&gt;D -->
+<g id="edge5" class="edge">
+<title>L&#45;&gt;D</title>
+<path fill="none" stroke="#173d30" stroke-width="1.65" d="M457.05,-55.14C495.85,-49.56 548.08,-42.04 588.78,-36.18"/>
+<polygon fill="#173d30" stroke="#173d30" stroke-width="1.65" points="589.25,-38.94 596.76,-35.03 588.45,-33.39 589.25,-38.94"/>
+<text text-anchor="middle" x="527" y="-55.6" font-family="Arial" font-size="13.00">Miss, off or failure</text>
+</g>
+</g>
+</svg>

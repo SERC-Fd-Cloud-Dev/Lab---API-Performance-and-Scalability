@@ -1,210 +1,203 @@
-<!--
-EXERCISE AUTHORING TEMPLATE — not ready for student release.
-Replace every [square-bracketed placeholder] with exercise-specific, verified
-instructions. Remove this note when the exercise is ready. Do not include
-staff Copilot authoring prompts or instructor solutions in this file.
--->
+# Exercise 1 — Measure stock lookups with and without Redis
 
-# Exercise 1 — [Descriptive, action-oriented title]
+At handover, staff repeatedly check a few popular kits. Decide whether sharing a cached copy changes the work the database does and the delay staff experience.
 
-[In 2–3 sentences, explain the scenario, what the learner will do and why
-the technique matters for cloud development. Use a teaching-only scenario,
-separate from assessed project scenarios.]
-
-**Estimated time:** [XX minutes, including setup, checks and reflection]  
-**Work:** Individual  
-**Prerequisites:** [Specific prior knowledge or earlier exercise, if any]  
-**Starting point:** [Repository branch/tag and expected starter files]  
-**What you will produce:** [Observable artefact or working behaviour]
+**Estimated time:** 10 minutes for shared setup, then 30 minutes including review.  
+**Work:** Individual. Compare predictions with a partner if available.  
+**Prerequisites:** Read a Python function and recognise an HTTP GET.  
+**Starting point:** Your populated course copy on `main`, with `compose.yaml`, `locustfile.py` and `scripts/lab.py` at the locations shown in the [code tour](app/README.md).  
+**What you will produce:** Four comparable rows and a short judgement in [your record](evidence/results.md).
 
 [Back to the lab overview](README.md)
 
 ## Learning outcomes
 
-By the end of this exercise, you should be able to:
-
-1. [Use an observable verb to state the main technique or skill.]
-2. [Describe what students should explain or verify.]
-3. [State the independent application they will demonstrate.]
+1. Interpret a load run using percentiles, throughput and failures.
+2. Trace a cache hit and a miss through the starter code.
+3. Choose and test another request mix, keeping the comparison fair.
 
 ## Before you start
 
+Read the first five steps of the [starter code tour](app/README.md). Find the early return in `lookup`. Only edit your record. You will change the running configuration using the supplied helper.
+
 ### Key idea
 
-[Explain the essential concept here, using an accessible small example.
-Define unfamiliar terminology. Link to external reading only as an optional
-supplement: all information needed to finish the exercise must be here.]
+A local cache lives inside one process. Redis is a separate store that all API copies can use. In **cache-aside**, the API asks Redis first. A **hit** returns the copy. On a **miss**, the API reads PostgreSQL and fills Redis. A cold cache starts empty. A warm cache already holds popular items.
 
-[If a diagram is essential, add a labelled Mermaid diagram and explain the
-relationships in text. Do not include a diagram that gives away Part 4.]
+```mermaid
+flowchart TD
+    C["Locust via NGINX"] --> A["FastAPI"]
+    A -->|"1. Look up the key"| R["Redis"]
+    R -->|"2a. Hit returns item"| A
+    A -->|"2b. Miss or cache off"| D["PostgreSQL"]
+    D -->|"3. Stock total"| A
+    A -->|"4. Fill after miss"| R
+    A -->|"Same item JSON"| C
+```
+
+[Open the diagram separately — cache lookup and database fallback](assets/cache.svg)
+
+With caching off the API goes directly to PostgreSQL. A cached item expires after 120 seconds, its time to live (TTL). A write could make a cached value stale before expiry. Removing it on change is called invalidation. This lab only reads stock, so the item should remain identical. If Redis fails, fallback can put extra traffic on the database.
 
 ### Check your starting environment
 
-1. [Explain how to open the learner's own repository/Codespace or local clone.]
-2. [Identify the exact starting branch/tag and the files to inspect.]
-3. [State any tools, services, dependencies or accounts required.]
-4. [Provide the exact, **verified** commands to prepare the environment, if needed.
-   Explain what each does. Do not include real keys or passwords.]
+1. Open your own Codespace or local clone as described in the [overview](README.md). At its root check that `app/main.py` and `compose.yaml` exist. Use one copy per machine. Use the existing terminal and Python 3.14. No second virtual environment is needed.
+2. Compose starts related containers as **services** on a private network. Service names such as `proxy` work inside that network. The host reaches only the published ports. The helper’s `preflight` checks Compose configuration and contact with the Docker engine. The offline tests check the logic before you start containers.
+
+```bash
+python --version
+python scripts/lab.py preflight
+python -m unittest discover -s tests
+```
+
+3. `up 1 off` builds the API on first use, starts the database, Redis, one API and NGINX, and selects uncached reads. It checks the seed and response. `ps` lists service state. In Codespaces confirm port 8000 is **Private** in Ports. Leave 8089 closed unless you use the optional live view. Never send this workload to a public URL.
+
+```bash
+python scripts/lab.py up 1 off
+docker compose ps
+```
 
 **Initial checkpoint**
 
-- **Run or inspect:** [Exact command or observable manual check.]
-- **Expected result:** [Verified observation; do not invent output.]
-- **Why this matters:** [What the observation confirms.]
-- **If it differs:** [First diagnostic step and recovery option.]
+- **Run or inspect** `python scripts/lab.py check 1`. The helper samples `/instance` twelve times, checks `/health` and retrieves `/equipment/7`.
+- **Expected result** is one ID, ready true, cache off and item 7 named Kit 007 with stock 17.
+- **Why this matters** is that a fast wrong response would invalidate the comparison.
+- **If it differs**, check `docker compose logs --tail 20 api db proxy`. If startup exceeds the setup slot, use the [synthetic route](evidence/fallback.md) now.
 
-> **Environment help:** See [Using your Cloud Development Codespace](README-codespace.md)
-> for information about the available editor, terminal and services. Any
-> exercise-specific setup must still be explained above.
+> **Environment help** is available in [Using your Cloud Development Codespace](README-codespace.md). This lab supplies its own databases.
 
 ## Part 1 — Guided walkthrough
 
-**Goal:** [A small example that demonstrates the technique without solving
-the final task.]
+**Goal** — Establish a baseline in about 7 minutes.
 
-1. **Understand:** [Explain what is about to happen and why.]
-2. **Predict:** [Ask students to predict an observable result.]
-3. **Do:** [Provide exact, verified steps and explain commands or supplied code.]
-4. **Observe:** [Ask students what they see and how it compares with the prediction.]
+1. **Understand.** Open [locustfile.py](locustfile.py). A Locust `HttpUser` acts like a client. `@task` marks the action it repeats. `self.client.get` sends one read, and `wait_time = constant(0.08)` pauses for 80 ms after each response. Each user waits for its answer, so ten users need not produce ten requests per second. The hot mix cycles through IDs 1–5. The fixed target is `http://proxy:8000` inside Compose.
+2. **Predict.** Write what should happen to DB reads if two people request the same uncached item.
+3. **Do.** Run the command below. The helper sets ten users, a spawn rate of ten users per second and a ten-second warm-up. It then starts a fresh Locust process for 30 seconds at the same settings. The brief ramp occurs in both phases. Each process stops automatically. Allow time for the first image download.
+
+```bash
+python scripts/lab.py run hot 10
+```
+
+4. **Observe.** Find `MEASURE` and the second `LAB_RESULT`. Copy it into row A. p50 is the median, p95 is roughly the time at or below which 95% of requests finished, and RPS is the achieved requests per second. Read failure count alongside percentiles. An error response can be fast. Error % is 100 × failures / requests. Locust groups timings into buckets, so treat percentiles as estimates.
 
 ### Checkpoint 1
 
-- **Check:** [Specific command, test or inspection.]
-- **Expected:** [Verified output or behaviour.]
-- **Explain:** [Question linking the result to the concept.]
-- **If stuck:** [Likely mistake and a useful first check.]
+- **Check** the result has requests and matches the hot mix. `paths.off` counts validated uncached replies. `db_reads` counts database reads inferred from successful item headers across all serving replicas. It excludes health checks, failed attempts and proxy retries.
+- **Expected** is one DB read per valid off-mode reply. `null` for hit percentage means no cache lookup to divide by.
+- **Explain** whether p95 ≤300 ms, error rate <1% and at least 100 requests/s all held at once. These are fictional service targets. Your machine may miss them.
+- **If stuck**, compare the two phase labels. Discard a run that never printed its measured summary.
 
 ## Part 2 — Guided application
 
-**Goal:** [Apply the walkthrough pattern to a small change.]
+**Goal** — Change only the cache setting in about 6 minutes.
 
-1. [Identify the file or resource students should modify.]
-2. [State the required change; leave one manageable decision to the student.]
-3. [Explain any new concept required for the change.]
+1. Choose which measure should move most and record why. In [inventory.py](app/inventory.py) find the `TTL` and the key built from the ID. Predict the first read of a new key.
+2. Switch to one API with cache on. The sample read of item 7 must still return stock 17. Run the same workload. The helper clears only the 100 lab item keys before warm-up and leaves them in place for measurement.
+
+```bash
+python scripts/lab.py up 1 on
+python scripts/lab.py run hot 10
+```
+
+3. Record row B. Compare `paths.miss` in warm-up with `paths.hit` in measurement. Missing counters mean zero. `fallback` means a cache read failed and `fill-error` means storage failed after a miss. Treat either as a reason to investigate.
 
 ### Checkpoint 2
 
-- **Check:** [How to run or inspect the change.]
-- **Expected:** [Observable result and acceptance criterion.]
-- **Explain:** [Why the change produced this result.]
-- **If stuck:** [What to inspect before attempting a fix.]
+- **Check** the users, mix, duration and replica count against A. Confirm a non-zero number of measured replies.
+- **Expected** is the same item data in both modes. For completed cache lookups, hit % = 100 × hits / (hits + misses + failed fills).
+- **Explain** how a warm hit could reduce DB work without reducing p95.
+- **If stuck**, run `python scripts/lab.py check 1` twice. Look for `on` and inspect `docker compose logs --tail 15 cache` if each lookup falls back.
 
 ## Part 3 — Supported practice
 
-**Goal:** [A related problem that requires applying the technique with fewer
-step-by-step instructions.]
+**Goal** — Compare the evidence in about 6 minutes.
 
 **Requirements**
 
-- [Required behaviour or artefact.]
-- [A constraint that keeps the task manageable.]
-- [What students may and may not change.]
+Use rows A and B to calculate DB reads per 100 valid replies. Divide reads by requests minus failures, then multiply by 100. Skip a zero denominator. Compare the result with p95 and errors. Explain why raw read totals alone could mislead if achieved RPS differs.
 
-**Suggested milestones:** [Two or three short progress checks, without a
-complete recipe.]
+**Suggested milestones** — Check item identity, compare the two rates, then name one other constraint on the same host.
 
 ### Checkpoint 3
 
-- **Check:** [Specific test or observation.]
-- **Expected:** [Behaviour-based success criteria.]
-- **Explain:** [Prompt requiring reasoning, not just a screenshot.]
-- **If stuck:** [Refer to the staged hints below.]
+- **Check** that both rows come from `MEASURE`. Keep a surprising result.
+- **Expected** is an explanation of database work and user delay using separate observations.
+- **Explain** why a short comparison cannot prove a calendar month of availability.
+- **If stuck**, use the first two hints below.
 
 ## Part 4 — Partially independent task (required)
 
-**Challenge:** [A new, bounded variation using only techniques taught above.
-This is required core work, not the optional extension.]
+**Challenge** — Does the conclusion travel to a broader set of items? Allow about 8 minutes.
 
 **Your task**
 
-- [State the outcome or behaviour students must achieve.]
-- [Identify the available starter material and permitted files.]
-- [State any constraints, including expected handling of unsuccessful cases.]
-- [Identify at least one meaningful choice the student must make and justify.]
+Choose `medium` (IDs 1–40) or `wide` (1–100). Justify your choice, then predict what happens after warm-up. Use the same `up` and `run` controls for one new off/on pair, changing only the distribution from the earlier comparison. Keep ten users and one API. Record C and D, including failures. If your machine needed five users, use five for every comparable row and say so.
 
 **Acceptance criteria**
 
-- [ ] [Specific observable behaviour or result.]
-- [ ] [Another checkable requirement, including an edge case where useful.]
-- [ ] [A brief explanation of the learner's choice and evidence.]
+- [ ] I can name the one change within each pair and the one change between pairs.
+- [ ] I checked item 7, recorded both timing and work, and flagged invalid runs.
+- [ ] I explained any difference or similarity using actual counts and one limitation.
 
-**Verify your solution:** [Exact, verified command(s) or manual test, with
-expected observations and what to investigate if they differ.]
-
-Do not include a copy-ready solution here. Students should be able to use
-Parts 1–3, the key idea and the hints to finish independently.
+**Verify your solution** by matching the mix labels and comparing both measured summaries against the three targets. Inspect the warm-up too. If the results are close, check whether most keys already fitted in the cache.
 
 ## Finish and reflect
 
+Allow 3 minutes. Keep the service running for Exercise 2 or follow the cleanup instructions below.
+
 ### Core completion checklist
 
-- [ ] I completed the guided walkthrough and explained its result.
-- [ ] I completed and checked the guided application.
-- [ ] I completed the supported practice and its checkpoint.
-- [ ] I completed the partially independent task against its acceptance criteria.
-- [ ] I can explain *why* the final result works.
+- [ ] I can explain the baseline, the guided switch and the normalised comparison.
+- [ ] My second distribution has a prediction and a checked pair of results.
+- [ ] I can separate an observed result from a proposed cause.
 
-**Keep as evidence:** [Specify files, test results, short written explanation
-or Git commits to retain. Only ask for a screenshot if it adds value.]
+**Keep as evidence** your four rows and stock check. **Save your work** in `evidence/results.md` and download a personal copy from the editor.
 
-**Save your work:** [Provide the verified Git commit/push instructions or
-another appropriate way to retain the exercise artefacts.]
-
-**Reflection (2–3 sentences):** [Ask what was learned, what evidence supports
-success and which choice or trade-off mattered.]
+**Reflection (2–3 sentences)** — What did caching change? Which result best supports your answer and what would you test next?
 
 ## If you get stuck
 
+Start with the smallest check that distinguishes a setup issue from an unexpected result.
+
 ### Progressive hints
 
-<details>
-<summary>Hint 1 — Recall the concept</summary>
+<details><summary>Hint 1 — Recall the concept</summary>
 
-[Point to the relevant idea from the key explanation or Part 1, without
-providing the answer.]
+Trace a repeated key in `lookup`. Where can the function return before it calls SQL?
 
 </details>
+<details><summary>Hint 2 — Narrow the investigation</summary>
 
-<details>
-<summary>Hint 2 — Narrow the investigation</summary>
-
-[Suggest the relevant file, condition, output or test to inspect.]
+Compare validated replies and DB reads within the same measurement window.
 
 </details>
+<details><summary>Hint 3 — More specific guidance</summary>
 
-<details>
-<summary>Hint 3 — More specific guidance</summary>
-
-[Give a bounded clue or intermediate step without supplying the complete
-Part 4 implementation.]
+Compare warm-up requests with the number of distinct keys and the expiry interval. Decide which effect this test can show.
 
 </details>
 
 ### Troubleshooting and recovery
 
 | Problem or symptom | What to check | Safe next step |
-| --- | --- | --- |
-| [Common problem 1] | [Relevant evidence to inspect] | [Non-destructive recovery action] |
-| [Common problem 2] | [Relevant evidence to inspect] | [Non-destructive recovery action] |
+|---|---|---|
+| Cannot reach the daemon | `docker info` | Start your local engine if available or use the synthetic evidence. |
+| Port already in use | Check Ports and `docker compose ps` | Use only one lab copy. Leave unrelated services alone. |
+| No result or repeated errors | Check the health response and API logs | Retry with five users in both modes. Keep failed runs labelled. |
 
-**Restart or retry:** [Explain how to get back to the known starting state
-without discarding other work. Warn before any destructive command.]
+**Restart or retry** with `python scripts/lab.py up 1 off`. Stop a run with Ctrl+C if needed and check `docker compose ps -a`. When finished, `python scripts/lab.py down` discards this lab’s temporary service data. Save results first.
 
-**Minimum catch-up route:** [Identify the smallest set of actions and checks
-that lets a learner rejoin the core task without skipping the main outcome.]
+**Minimum catch-up route** — Complete one matched pair and the stock check, then use [the synthetic rows](evidence/fallback.md) for a second mix if time is tight. Label the evidence source.
 
-**Accessibility or environment alternative:** [Provide an equivalent route
-if a particular interface or service is unavailable, where practical.]
+**Accessibility or environment alternative** — The terminal summary contains the measures without charts. If Docker is missing, use the synthetic table or `python scripts/replay.py cache` and perform the same calculations.
 
 ## Optional extension
 
-[Add one worthwhile challenge that builds on the core technique. State the
-expected outcome and how students can check it. Make clear that it is not
-required for completion.]
+Repeat one controlled pair at five users. Compare achieved RPS with the ten-user pair and explain whether a capacity claim is justified.
 
 ## What comes next?
 
-[One or two sentences connecting this exercise to the next lab or concept.]
+[Exercise 2](exercise-2.md) keeps the entry address fixed and changes the number of APIs behind it.
 
 ---
 
